@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>СТО Фіксики — CRM v4 Pro</title>
+<link rel="stylesheet" href="style.css">
+<!-- Libraries -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+<div class="container">
+  <header class="topbar">
+    <div class="brand">СТО Фіксики • CRM v4 Pro</div>
+    <div id="greeting" class="greeting">Ласкаво просимо</div>
+    <div class="actions">
+      <input id="global-search" placeholder="Пошук: клієнт, авто, наряд..." />
+      <button id="btn-login" class="btn ghost">Вхід</button>
+      <button id="export-json" class="btn ghost">Експорт</button>
+      <button id="import-json" class="btn ghost">Імпорт</button>
+    </div>
+  </header>
+
+  <div class="app">
+    <nav class="sidebar" id="sidebar">
+      <div class="menu-toggle" id="menu-toggle">☰</div>
+      <div class="brand-small">Меню</div>
+      <ul class="menu">
+        <li><button class="mv active" data-view="dashboard">🏠 Головна</button></li>
+        <li><button class="mv" data-view="clients">👥 Клієнти</button></li>
+        <li><button class="mv" data-view="orders">🔧 Наряди</button></li>
+        <li><button class="mv" data-view="stock">📦 Склад</button></li>
+        <li><button class="mv" data-view="users">👨‍🔧 Користувачі</button></li>
+        <li><button class="mv" data-view="analytics">📊 Аналітика</button></li>
+        <li><button class="mv" data-view="settings">⚙️ Налаштування</button></li>
+      </ul>
+      <div style="margin-top:auto" class="sidebar-footer">
+        <div class="small" id="user-info">Гість</div>
+      </div>
+    </nav>
+
+    <main class="main">
+      <section id="view-dashboard" class="view">
+        <div class="card">
+          <h3>Головна</h3>
+          <div class="kpi-row">
+            <div class="kpi"><div class="k-label">Клієнтів</div><div id="k-clients" class="k-value">0</div></div>
+            <div class="kpi"><div class="k-label">Активні наряди</div><div id="k-open" class="k-value">0</div></div>
+            <div class="kpi"><div class="k-label">Позицій складу</div><div id="k-stock" class="k-value">0</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Останні наряди</h4>
+          <table class="table" id="recent-table"><thead><tr><th>№</th><th>Клієнт</th><th>Сума</th><th>Статус</th></tr></thead><tbody></tbody></table>
+        </div>
+      </section>
+
+      <section id="view-clients" class="view" style="display:none">
+        <div class="card header">
+          <h3>Клієнти</h3>
+          <button id="btn-add-client" class="btn">Додати клієнта</button>
+        </div>
+        <div class="card">
+          <table class="table" id="clients-table"><thead><tr><th>Ім'я</th><th>Телефон</th><th>Авто</th><th>Записів</th><th>Майстер</th><th>Дії</th></tr></thead><tbody></tbody></table>
+        </div>
+      </section>
+
+      <section id="view-orders" class="view" style="display:none">
+        <div class="card header">
+          <h3>Наряди</h3>
+          <div>
+            <button id="btn-new-order" class="btn">Новий наряд</button>
+            <select id="filter-master" class="input" style="width:200px">
+              <option value="">— Фільтр по майстру —</option>
+            </select>
+          </div>
+        </div>
+        <div class="card">
+          <table class="table" id="orders-table"><thead><tr><th>№</th><th>Клієнт</th><th>Майстер</th><th>Тип</th><th>Сума</th><th>Статус</th><th>Дії</th></tr></thead><tbody></tbody></table>
+        </div>
+      </section>
+
+      <section id="view-stock" class="view" style="display:none">
+        <div class="card header">
+          <h3>Склад</h3>
+          <button id="btn-add-stock" class="btn">Додати товар</button>
+        </div>
+        <div class="card">
+          <table class="table" id="stock-table"><thead><tr><th>Назва</th><th>К-ть</th><th>Мін.</th><th>Ціна</th><th>Дії</th></tr></thead><tbody></tbody></table>
+        </div>
+      </section>
+
+      <section id="view-users" class="view" style="display:none">
+        <div class="card header">
+          <h3>Користувачі</h3>
+          <button id="btn-add-user" class="btn">Додати користувача</button>
+        </div>
+        <div class="card">
+          <table class="table" id="users-table"><thead><tr><th>Логін</th><th>Роль</th><th>Пін</th><th>Призначений клієнтів</th><th>Дії</th></tr></thead><tbody></tbody></table>
+        </div>
+      </section>
+
+      <section id="view-analytics" class="view" style="display:none">
+        <div class="card">
+          <h3>Аналітика</h3>
+          <canvas id="chart-revenue" width="800" height="250"></canvas>
+        </div>
+      </section>
+
+      <section id="view-settings" class="view" style="display:none">
+        <div class="card">
+          <h3>Налаштування</h3>
+          <div class="small">Керування демо-даними, резервні копії</div>
+          <div style="margin-top:8px"><button id="btn-reset" class="btn ghost">Відновити демо-дані</button></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <footer class="footer">© СТО Фіксики — CRM v4 Pro</footer>
+</div>
+
+<div id="modal" class="modal" aria-hidden="true"><div class="panel" id="modal-inner"></div></div>
+
+<script src="script.js"></script>
+</body>
+</html>
